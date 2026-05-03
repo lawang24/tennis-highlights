@@ -1,26 +1,63 @@
-# TennisProject
-Tennis analysis using deep learning and machine learning. <br>
-You can check this blog post https://medium.com/@kosolapov.aetp/tennis-analysis-using-deep-learning-and-machine-learning-a5a74db7e2ee for more details
+# Tennis Video Tools
 
-![](pics/hard.gif)
-![](pics/grass.gif)
-![](pics/clay.gif)
+Simple commands for running ball tracking and pose estimation.
 
-### Ball detection
-TrackNet was used for detecting tennis ball during the game. For more information you can check this repository: https://github.com/yastrebksv/TrackNet. There you can find 
-pretrained weights to check the model.
+## Setup
 
-### Bounce detection
-CatBoostRegressor was used to predict ball's bounces during the game based on ball trajectory detected in the previous step. You can check this pretrained model: https://drive.google.com/file/d/1Eo5HDnAQE8y_FbOftKZ8pjiojwuy2BmJ/view?usp=drive_link 
+Install the project environment with uv:
 
-### Court detection
-It was used neural network for detection 14 points of tennis court. For more information you can check this repository: https://github.com/yastrebksv/TennisCourtDetector. There you can find pretrained weights to check the model.
+```bash
+uv sync
+```
 
-### How to run
-Prepare a video file with resolution 1280x720
-1. Clone the repository `https://github.com/yastrebksv/TennisProject.git`
-2. Run `pip install -r requirements.txt` to install packages required
-3. Run `python main.py <args>`
+## Ball Tracking
 
-   
+This uses `track_ball.py` and the TrackNet weights at `weights/tracknet_ball.pt`.
 
+Run ball tracking on the 5 minute input video:
+
+```bash
+uv run python track_ball.py \
+  --path_input_video "inputs/4_21 tennis_first_5min.MOV" \
+  --path_output_video "outputs/4_21_tennis_first_5min_ball_tracked.mp4" \
+  --path_output_csv "outputs/4_21_tennis_first_5min_ball_track.csv" \
+  --device mps
+```
+
+Use `--device cpu` if MPS has issues.
+
+For a quick smoke test, add:
+
+```bash
+--max_frames 120
+```
+
+## Pose Estimation
+
+This uses `pose_pipeline.py` and Ultralytics YOLO pose.
+
+Run pose estimation on the 5 minute input video:
+
+```bash
+uv run python pose_pipeline.py \
+  --path_input_video "inputs/4_21 tennis_first_5min.MOV" \
+  --path_output_video "outputs/4_21_tennis_first_5min_pose.mp4" \
+  --path_pose_model yolo26n-pose.pt \
+  --imgsz 640 \
+  --device mps
+```
+
+The first run downloads the YOLO pose weights.
+
+For higher quality, use the larger model and image size:
+
+```bash
+uv run python pose_pipeline.py \
+  --path_input_video "inputs/4_21 tennis_first_5min.MOV" \
+  --path_output_video "outputs/4_21_tennis_first_5min_pose_hq.mp4" \
+  --path_pose_model yolo26x-pose.pt \
+  --imgsz 1280 \
+  --device mps
+```
+
+The high quality command is much slower.
